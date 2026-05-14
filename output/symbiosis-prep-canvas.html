@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Symbiosis Prep Canvas</title>
+    <style>
+      :root {
+        --ink: #14231d;
+        --muted: #66746d;
+        --line: #dce5df;
+        --panel: #fbfdfb;
+        --accent: #2f7d5b;
+        --soft: #e8f3ed;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f8f5;
+        color: var(--ink);
+      }
+      main {
+        width: min(1120px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+      header {
+        margin-bottom: 22px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      p,
+      li {
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .sub {
+        margin-top: 10px;
+        max-width: 820px;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .card {
+        min-height: 210px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+      }
+      .wide {
+        grid-column: span 2;
+      }
+      .full {
+        grid-column: 1 / -1;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 6px 10px;
+        background: var(--soft);
+        color: #285b45;
+        font-weight: 800;
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      ul {
+        margin: 12px 0 0;
+        padding-left: 20px;
+      }
+      a {
+        color: var(--accent);
+        font-weight: 800;
+      }
+      @media (max-width: 880px) {
+        .board {
+          grid-template-columns: 1fr;
+        }
+        .wide,
+        .full {
+          grid-column: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="tag">Neutral public canvas</span>
+        <h1>Symbiosis Prep Canvas</h1>
+        <p class="sub">
+          A sanitized working canvas for discussing collaborative AI, product discovery, and the
+          technical POC. It contains no private candidate, customer, company, or personal content.
+        </p>
+      </header>
+
+      <section class="board">
+        <article class="card">
+          <span class="tag">Product thesis</span>
+          <h2>Human-machine symbiosis</h2>
+          <p>
+            The product should not merely automate work. It should help experts combine human
+            judgment, intent, and taste with machine-scale context, memory, pattern recognition, and
+            reasoning.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="tag">Discovery method</span>
+          <h2>Observe before prescribing</h2>
+          <ul>
+            <li>Watch real expert workflows.</li>
+            <li>Find moments where context is missing or late.</li>
+            <li>Prototype a small collaboration loop.</li>
+            <li>Measure whether experts would refuse to go back.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="tag">Operating model</span>
+          <h2>Small-team product rhythm</h2>
+          <ul>
+            <li>Weekly product and learning review.</li>
+            <li>Short async decision notes.</li>
+            <li>Visible backlog tied to customer evidence.</li>
+            <li>Deep-work defaults with minimal recurring meetings.</li>
+          </ul>
+        </article>
+
+        <article class="card wide">
+          <span class="tag">Technical POC</span>
+          <h2>Collaborative thinking loop</h2>
+          <p>
+            A local web app retrieves context from selected local folders through MCP tools,
+            indexes text with Jina embeddings in Chroma, streams OpenAI synthesis, supports
+            Realtime voice, captures explicit still frames, and saves decision briefs locally.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="tag">Success signal</span>
+          <h2>Game-changer test</h2>
+          <p>
+            The strongest signal is not a survey score. It is a user committing money, time, or
+            operational dependence and saying the old workflow is no longer acceptable.
+          </p>
+        </article>
+
+        <article class="card full">
+          <span class="tag">Next build questions</span>
+          <ul>
+            <li>Which expert workflow has the highest pain and the clearest source data?</li>
+            <li>Which context must be retrieved, and which context must be acted on through tools?</li>
+            <li>What should be real-time foreground interaction versus slower background reasoning?</li>
+            <li>What enterprise controls are needed before any private deployment?</li>
+          </ul>
+          <p style="margin-top: 14px"><a href="symbiosis-poc-tracker.html">Open architecture tracker</a></p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

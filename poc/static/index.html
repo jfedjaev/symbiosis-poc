@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Symbiosis Second-Brain POC</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <h1>Symbiosis Second-Brain POC</h1>
+          <p>
+            A local collaborative thinking loop: MCP tools, Jina embeddings, Chroma retrieval,
+            OpenAI streaming, and markdown memory.
+          </p>
+        </div>
+        <div class="status-grid" id="statusGrid">
+          <span>Loading status...</span>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="left-stack">
+          <form class="brief-panel" id="reviewForm">
+            <div class="panel-head">
+              <h2>Collaboration Brief</h2>
+              <span class="pill">Stage 2A grounded review</span>
+            </div>
+            <label>
+              Mode
+              <select id="mode">
+                <option value="manufacturability">Manufacturability shift-left</option>
+                <option value="incident">Prescriptive incident resolution</option>
+                <option value="general">General product thinking</option>
+              </select>
+            </label>
+            <label>
+              Problem / design thought
+              <textarea id="brief" rows="12">Manufacturability shift-left for R&amp;D and production engineers: move production intelligence earlier into the design loop so a promising hardware concept is challenged before late ramp-up problems appear.</textarea>
+            </label>
+            <div class="control-row">
+              <label class="check-row">
+                <input id="reindex" type="checkbox" checked />
+                Reindex vault before review
+              </label>
+              <button type="button" id="indexButton">Index Vault</button>
+              <button type="submit" class="primary" id="runButton">Run Review</button>
+            </div>
+            <p class="hint">
+              The review calls MCP tools first. The vault ingester reads MD/TXT/PDF/DOCX/XLSX files.
+              Reindexing sends extracted text to Jina for embeddings; OpenAI only sees the brief plus
+              retrieved context.
+            </p>
+          </form>
+
+          <section class="voice-panel" aria-label="Voice interaction and background retrieval worker">
+            <div class="panel-head">
+              <h2>Voice + Realtime Background Worker</h2>
+              <span class="pill">Stage 2C</span>
+            </div>
+            <p class="hint">
+              Speak naturally. The browser builds a transcript while a background worker warms
+              retrieval context through MCP, Jina and Chroma, then distills a compact context packet.
+            </p>
+            <div class="voice-controls">
+              <label>
+                Speech language
+                <select id="voiceLang">
+                  <option value="">Browser default</option>
+                  <option value="en-US">English (US)</option>
+                  <option value="en-GB">English (UK)</option>
+                  <option value="de-DE">German (DE)</option>
+                </select>
+              </label>
+              <div class="voice-buttons">
+                <button type="button" id="voiceStartButton">Start Mic</button>
+                <button type="button" id="voiceStopButton" disabled>Stop</button>
+                <button type="button" id="voiceWarmButton">Warm Context</button>
+              </div>
+            </div>
+            <label>
+              Live transcript
+              <textarea
+                id="voiceTranscript"
+                rows="6"
+                placeholder="Start the mic or type a rough spoken thought here..."
+              ></textarea>
+            </label>
+            <p class="voice-interim" id="voiceInterim">Mic idle.</p>
+            <div class="control-row">
+              <button type="button" id="voiceApplyButton">Use As Brief</button>
+              <button type="button" class="primary" id="voiceRunButton">Run Voice Review</button>
+              <button type="button" id="voiceClearButton">Clear Voice</button>
+            </div>
+            <div class="speech-output">
+              <label class="check-row">
+                <input id="voiceSpeak" type="checkbox" checked />
+                Speak streamed answers
+              </label>
+              <label>
+                Output voice
+                <select id="voiceOutput">
+                  <option value="">System default</option>
+                </select>
+              </label>
+              <div class="voice-buttons">
+                <button type="button" id="voiceTestButton">Test Voice</button>
+                <button type="button" id="voiceCancelButton">Stop Talking</button>
+              </div>
+            </div>
+            <div class="voice-worker-status" id="voiceStatus">Background worker idle.</div>
+            <div class="voice-packet" id="voicePacket">
+              <b>Context packet</b>
+              <p>Speak or type to warm context before running the full review.</p>
+            </div>
+            <div class="mini-context-list" id="voiceContextList"></div>
+            <div class="realtime-panel" aria-label="Realtime interaction model">
+              <div class="panel-head">
+                <h3>Realtime Interaction</h3>
+                <span class="pill">foreground model</span>
+              </div>
+              <p class="hint">
+                WebRTC speech-to-speech loop. Speak over it to interrupt; the button below sends a
+                manual cancel. Background RAG packets are injected into this live session as they
+                become available.
+              </p>
+              <div class="voice-buttons realtime-buttons">
+                <button type="button" class="primary" id="realtimeConnectButton">Connect Realtime</button>
+                <button type="button" id="realtimeSendBriefButton" disabled>Send Brief</button>
+                <button type="button" id="realtimeRagAnswerButton" disabled>Answer With RAG</button>
+                <button type="button" id="realtimeInterruptButton" disabled>Interrupt</button>
+                <button type="button" id="realtimeDisconnectButton" disabled>Disconnect</button>
+              </div>
+              <label class="check-row realtime-grounding">
+                <input id="realtimeGrounding" type="checkbox" checked />
+                Ground context turns before answering
+              </label>
+              <div class="voice-worker-status" id="realtimeStatus">Realtime disconnected.</div>
+              <div class="realtime-log" id="realtimeLog" aria-live="polite"></div>
+              <audio id="realtimeAudio" autoplay hidden></audio>
+            </div>
+            <p class="hint">
+              POC limit: the Realtime loop uses session instruction updates for background context.
+              An enterprise version would move this to a server-side sideband controller with tool
+              calls, audit, policy checks, and observability.
+            </p>
+          </section>
+
+          <section class="screen-panel" aria-label="Screen capture and visual context analysis">
+            <div class="panel-head">
+              <h2>Screen Capture</h2>
+              <span class="pill">Stage 3 still frame</span>
+            </div>
+            <p class="hint">
+              Share a window or screen explicitly, capture one still frame, then analyze it with a
+              vision-capable model plus optional second-brain RAG context.
+            </p>
+            <label>
+              Analysis prompt
+              <textarea id="screenPrompt" rows="4">Analyze this screen as part of the Symbiosis POC. What is visible, what matters, and how should I improve or use it for the manufacturing wedge discussion?</textarea>
+            </label>
+            <div class="voice-buttons realtime-buttons">
+              <button type="button" id="screenStartButton">Start Screen Share</button>
+              <button type="button" id="screenCaptureButton" disabled>Capture Frame</button>
+              <button type="button" class="primary" id="screenAnalyzeButton" disabled>Analyze Screen</button>
+              <button type="button" id="screenStopButton" disabled>Stop Share</button>
+            </div>
+            <label class="check-row realtime-grounding">
+              <input id="screenUseRag" type="checkbox" checked />
+              Add retrieved second-brain context
+            </label>
+            <div class="voice-worker-status" id="screenStatus">Screen capture idle.</div>
+            <video id="screenVideo" autoplay muted playsinline hidden></video>
+            <canvas id="screenCanvas" hidden></canvas>
+            <div class="screen-preview" id="screenPreview">
+              <span>No frame captured yet.</span>
+              <img id="screenPreviewImage" alt="Captured screen frame preview" hidden />
+            </div>
+            <article id="screenAnalysis" class="screen-analysis markdown-body">
+              <p>Capture and analyze a frame to see visual context here.</p>
+            </article>
+          </section>
+        </div>
+
+        <section class="result-panel">
+          <div class="panel-head">
+            <h2>Streaming Synthesis</h2>
+            <button type="button" id="saveButton" disabled>Save Memory</button>
+          </div>
+          <div id="sectionNav" class="section-nav" aria-label="Review sections"></div>
+          <article id="synthesis" class="synthesis markdown-body">
+            <p>Run a review to stream the collaborative output here.</p>
+          </article>
+          <div class="followup-panel" id="followupPanel" hidden>
+            <div>
+              <h3>Human Follow-Up</h3>
+              <p>
+                Answer the clarifying questions or add constraints. The next pass keeps the source
+                trail, updates the risks, and revises the decision brief.
+              </p>
+            </div>
+            <textarea
+              id="followups"
+              rows="5"
+              placeholder="Example: Assume automotive interior tactile control, 100k units/year, existing assembly line, high cosmetic requirements, two supplier options..."
+            ></textarea>
+            <div class="control-row">
+              <span class="hint">Follow-up runs skip reindexing and reuse the current vault index.</span>
+              <button type="button" class="primary" id="updateButton">Update Review</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="diagnostics">
+        <article>
+          <div class="panel-head">
+            <h2>MCP Tool Trace</h2>
+            <span class="pill">real stdio MCP</span>
+          </div>
+          <ol id="traceList" class="trace-list"></ol>
+        </article>
+        <article>
+          <div class="panel-head">
+            <h2>Retrieved Context</h2>
+            <span class="pill">Jina + Chroma</span>
+          </div>
+          <div id="contextList" class="context-list"></div>
+        </article>
+      </section>
+
+      <section class="analytics-section" aria-label="Local analytics and latency telemetry">
+        <article class="analytics-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Analytics</h2>
+              <p class="hint">Local in-memory telemetry for model calls, RAG operations, Realtime events, tokens and latency.</p>
+            </div>
+            <div class="voice-buttons">
+              <button type="button" id="analyticsRefreshButton">Refresh</button>
+              <button type="button" id="analyticsResetButton">Reset</button>
+            </div>
+          </div>
+          <div id="analyticsSummary" class="analytics-summary"></div>
+          <div class="analytics-grid">
+            <div>
+              <h3>By Model / Provider</h3>
+              <div id="analyticsModels" class="analytics-models"></div>
+            </div>
+            <div>
+              <h3>Recent Events</h3>
+              <ol id="analyticsEvents" class="analytics-events"></ol>
+            </div>
+          </div>
+          <p class="hint">
+            Token counts are exact when returned by OpenAI usage. Jina and MCP token counts are
+            marked as estimates because that path currently exposes request text and timings, not
+            provider-side usage accounting.
+          </p>
+        </article>
+      </section>
+
+      <section class="roadmap">
+        <article>
+          <h2>Expansion Stages</h2>
+          <div class="stage-grid">
+            <div>
+              <b>Stage 2: Voice</b>
+              <p>Browser transcript, spoken streamed text, Realtime WebRTC speech, interrupt, and background RAG worker are live.</p>
+            </div>
+            <div>
+              <b>Stage 3: Screen</b>
+              <p>Explicit screen-share, user-triggered frames, vision model plus retrieved context.</p>
+            </div>
+            <div>
+              <b>Stage 4: Enterprise</b>
+              <p>RBAC, audit, citations, VPC/on-prem options, evals, connector governance.</p>
+            </div>
+          </div>
+        </article>
+        <article>
+          <h2>Enterprise Readiness</h2>
+          <ul class="enterprise-list">
+            <li>Identity, RBAC, tenant boundaries, and least-privilege connectors</li>
+            <li>Audit logs for prompts, retrieved sources, tool calls, and saved decisions</li>
+            <li>Prompt/tool-injection controls before any write-capable connector</li>
+            <li>Evaluation set for retrieval quality, reasoning quality, and user trust</li>
+            <li>Data residency, retention policy, source citations, and model routing policy</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

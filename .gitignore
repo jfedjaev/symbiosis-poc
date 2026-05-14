@@ -1,0 +1,27 @@
+.DS_Store
+*.log
+
+# Dependencies and generated builds
+node_modules/
+poc/dist/
+poc/.chroma/
+
+# Secrets and local environment files
+.env*
+poc/.env*
+!poc/.env.example
+
+# Private local vault data
+input/*
+!input/.gitkeep
+!input/README.md
+
+# Private generated memory
+poc/memory/*
+!poc/memory/.gitkeep
+
+# Generated/private visual artifacts
+output/*
+!output/symbiosis-poc-tracker.html
+!output/symbiosis-prep-canvas.html
+output/screenshots/
