@@ -13,7 +13,8 @@ The implementation lives in `poc/` and includes:
 - local analytics for latency, tokens, and tool events
 
 Start with [poc/README.md](poc/README.md), then open the neutral architecture tracker at
-[output/symbiosis-poc-tracker.html](output/symbiosis-poc-tracker.html).
+[output/symbiosis-poc-tracker.html](output/symbiosis-poc-tracker.html). For a compact codebase
+walkthrough, open [output/symbiosis-codebase-guide.html](output/symbiosis-codebase-guide.html).
 
 Private source documents, local env files, Chroma data, generated memory, node modules, and private
 screenshots are intentionally ignored by git.

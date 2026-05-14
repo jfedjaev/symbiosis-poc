@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Symbiosis Codebase Guide</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #14231d;
+        --muted: #66746d;
+        --line: #dbe5df;
+        --panel: #fbfdfb;
+        --soft: #edf5f0;
+        --green: #2f7d5b;
+        --blue: #315b86;
+        --amber: #8a5d12;
+        --rose: #8b4054;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f8f5;
+        color: var(--ink);
+      }
+      main {
+        width: min(1200px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+      header,
+      section {
+        margin-bottom: 18px;
+      }
+      header {
+        display: grid;
+        gap: 10px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 36px;
+        line-height: 1.08;
+      }
+      h2 {
+        font-size: 22px;
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 16px;
+        margin-bottom: 6px;
+      }
+      p,
+      li,
+      td {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #17382a;
+        background: #e8f1ec;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .pill {
+        border-radius: 999px;
+        background: var(--soft);
+        color: #285b45;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 7px 10px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .card,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+      }
+      .card {
+        min-height: 130px;
+      }
+      .flow {
+        padding: 14px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .node {
+        fill: #ffffff;
+        stroke: #b9cbc1;
+        stroke-width: 1.3;
+      }
+      .ui {
+        fill: #e8f3ed;
+        stroke: var(--green);
+      }
+      .model {
+        fill: #eaf0f8;
+        stroke: var(--blue);
+      }
+      .data {
+        fill: #fff5df;
+        stroke: var(--amber);
+      }
+      .memory {
+        fill: #f8ecf0;
+        stroke: var(--rose);
+      }
+      .arrow {
+        fill: none;
+        stroke: var(--green);
+        stroke-width: 2.2;
+        marker-end: url(#arrow);
+      }
+      .blue-arrow {
+        stroke: var(--blue);
+      }
+      .amber-arrow {
+        stroke: var(--amber);
+      }
+      .dash {
+        stroke-dasharray: 7 6;
+      }
+      .label {
+        fill: var(--ink);
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .small {
+        fill: var(--muted);
+        font-size: 11.5px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border-top: 1px solid var(--line);
+        padding: 10px 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--ink);
+        font-size: 13px;
+      }
+      ul,
+      ol {
+        margin: 10px 0 0;
+        padding-left: 20px;
+      }
+      .lanes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .lane {
+        border-left: 4px solid var(--green);
+        padding-left: 12px;
+      }
+      .lane:nth-child(2) {
+        border-color: var(--blue);
+      }
+      .lane:nth-child(3) {
+        border-color: var(--amber);
+      }
+      .lane:nth-child(4) {
+        border-color: var(--rose);
+      }
+      a {
+        color: var(--blue);
+        font-weight: 800;
+      }
+      @media (max-width: 920px) {
+        .grid,
+        .cards,
+        .lanes {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="pill-row">
+          <span class="pill">Architecture</span>
+          <span class="pill">Data flows</span>
+          <span class="pill">Design principles</span>
+          <span class="pill">Tool choices</span>
+        </div>
+        <h1>Symbiosis Codebase Guide</h1>
+        <p>
+          This page explains the local POC from the code outward: what runs where, why each tool is
+          present, how data moves, and where the prototype deliberately stops.
+        </p>
+      </header>
+
+      <section class="cards">
+        <article class="card">
+          <h3>Product idea</h3>
+          <p>Not chat over files. The goal is a collaborative thinking loop that returns questions, risks, alternatives, and decisions.</p>
+        </article>
+        <article class="card">
+          <h3>Runtime shape</h3>
+          <p>One local Node server hosts the UI and routes work to MCP tools, Chroma, Jina, and OpenAI.</p>
+        </article>
+        <article class="card">
+          <h3>Context shape</h3>
+          <p>Local documents are extracted, chunked, embedded, stored in Chroma, retrieved, and reranked before synthesis.</p>
+        </article>
+        <article class="card">
+          <h3>Control shape</h3>
+          <p>The UI exposes tool traces, citations, analytics, interruptible voice, and explicit screen capture.</p>
+        </article>
+      </section>
+
+      <section class="panel flow">
+        <h2>Architecture</h2>
+        <svg viewBox="0 0 1120 640" role="img" aria-labelledby="archTitle archDesc">
+          <title id="archTitle">Symbiosis codebase architecture</title>
+          <desc id="archDesc">
+            Browser UI talks to the Node orchestrator. The orchestrator uses an MCP client to call
+            local tools, Jina and Chroma for retrieval, and OpenAI for streaming, Realtime voice, and
+            screen analysis.
+          </desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <rect class="node ui" x="44" y="70" width="220" height="120" rx="12"></rect>
+          <text class="label" x="72" y="108">Browser UI</text>
+          <text class="small" x="72" y="135">poc/static/index.html</text>
+          <text class="small" x="72" y="154">poc/static/app.js</text>
+          <text class="small" x="72" y="173">markdown, voice, screen</text>
+
+          <rect class="node ui" x="344" y="70" width="240" height="120" rx="12"></rect>
+          <text class="label" x="374" y="108">Node orchestrator</text>
+          <text class="small" x="374" y="135">poc/src/app-server.ts</text>
+          <text class="small" x="374" y="154">HTTP APIs, SSE streaming</text>
+          <text class="small" x="374" y="173">Realtime session bridge</text>
+
+          <rect class="node ui" x="668" y="70" width="210" height="120" rx="12"></rect>
+          <text class="label" x="696" y="108">MCP boundary</text>
+          <text class="small" x="696" y="135">mcp-client.ts</text>
+          <text class="small" x="696" y="154">mcp-server.ts</text>
+          <text class="small" x="696" y="173">scan, index, retrieve, memory</text>
+
+          <rect class="node data" x="44" y="300" width="210" height="112" rx="12"></rect>
+          <text class="label" x="72" y="338">Local vaults</text>
+          <text class="small" x="72" y="365">MD, TXT, PDF, DOCX, XLSX</text>
+          <text class="small" x="72" y="384">private files ignored by git</text>
+
+          <rect class="node data" x="332" y="300" width="220" height="112" rx="12"></rect>
+          <text class="label" x="360" y="338">Extractor + chunker</text>
+          <text class="small" x="360" y="365">poc/src/vault.ts</text>
+          <text class="small" x="360" y="384">section-aware text chunks</text>
+
+          <rect class="node model" x="630" y="300" width="220" height="112" rx="12"></rect>
+          <text class="label" x="658" y="338">Jina</text>
+          <text class="small" x="658" y="365">embeddings for vectors</text>
+          <text class="small" x="658" y="384">rerank for precision</text>
+
+          <rect class="node data" x="914" y="300" width="170" height="112" rx="12"></rect>
+          <text class="label" x="940" y="338">Chroma</text>
+          <text class="small" x="940" y="365">local vector DB</text>
+          <text class="small" x="940" y="384">persistent collection</text>
+
+          <rect class="node model" x="44" y="500" width="230" height="100" rx="12"></rect>
+          <text class="label" x="72" y="538">OpenAI Responses</text>
+          <text class="small" x="72" y="565">streamed Markdown synthesis</text>
+          <text class="small" x="72" y="584">source-grounded prompt</text>
+
+          <rect class="node model" x="340" y="500" width="230" height="100" rx="12"></rect>
+          <text class="label" x="368" y="538">OpenAI Realtime</text>
+          <text class="small" x="368" y="565">foreground speech loop</text>
+          <text class="small" x="368" y="584">interruptible WebRTC</text>
+
+          <rect class="node model" x="638" y="500" width="230" height="100" rx="12"></rect>
+          <text class="label" x="666" y="538">Vision analysis</text>
+          <text class="small" x="666" y="565">explicit still frame only</text>
+          <text class="small" x="666" y="584">optional RAG context</text>
+
+          <rect class="node memory" x="914" y="500" width="170" height="100" rx="12"></rect>
+          <text class="label" x="940" y="538">Memory</text>
+          <text class="small" x="940" y="565">decision briefs</text>
+          <text class="small" x="940" y="584">local markdown</text>
+
+          <path class="arrow" d="M264 130 L344 130"></path>
+          <path class="arrow" d="M584 130 L668 130"></path>
+          <path class="arrow amber-arrow" d="M150 300 L150 190 L344 190"></path>
+          <path class="arrow amber-arrow" d="M254 356 L332 356"></path>
+          <path class="arrow blue-arrow" d="M552 356 L630 356"></path>
+          <path class="arrow amber-arrow" d="M850 356 L914 356"></path>
+          <path class="arrow amber-arrow dash" d="M914 382 C790 450 600 468 464 190"></path>
+          <path class="arrow blue-arrow" d="M420 190 C350 310 250 440 158 500"></path>
+          <path class="arrow blue-arrow" d="M464 190 L455 500"></path>
+          <path class="arrow blue-arrow" d="M508 190 C610 310 700 425 752 500"></path>
+          <path class="arrow" d="M878 130 C1000 175 1040 340 998 500"></path>
+
+          <text class="small" x="274" y="116">HTTP events</text>
+          <text class="small" x="596" y="116">tool calls</text>
+          <text class="small" x="282" y="342">extract</text>
+          <text class="small" x="566" y="342">embed</text>
+          <text class="small" x="858" y="342">store/search</text>
+          <text class="small" x="498" y="474">retrieved context</text>
+        </svg>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>Data Flows</h2>
+          <div class="lanes">
+            <article class="lane">
+              <h3>1. Indexing</h3>
+              <p><code>scan_vault</code> lists files. <code>vault.ts</code> extracts text, splits it into chunks, Jina embeds each chunk, and Chroma stores vectors plus path/title metadata.</p>
+            </article>
+            <article class="lane">
+              <h3>2. Text review</h3>
+              <p>The UI posts a brief to <code>/api/review/stream</code>. The server retrieves context through MCP, builds the prompt, and streams OpenAI deltas back as Markdown.</p>
+            </article>
+            <article class="lane">
+              <h3>3. Realtime voice</h3>
+              <p>The browser opens WebRTC to OpenAI through <code>/api/realtime/session</code>. In parallel, voice transcripts warm RAG context through <code>/api/voice/context</code>.</p>
+            </article>
+            <article class="lane">
+              <h3>4. Screen capture</h3>
+              <p>The browser captures one user-approved still frame. The server can retrieve text context, then sends image plus context to a vision-capable model.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Design Principles</h2>
+          <ol>
+            <li><b>Local-first control:</b> source files and memory stay local unless explicitly sent to embedding or model APIs.</li>
+            <li><b>Visible tool use:</b> MCP calls are surfaced in the UI so retrieval is inspectable.</li>
+            <li><b>Grounded synthesis:</b> answers cite retrieved source IDs and label uncertainty.</li>
+            <li><b>Fast foreground, slower background:</b> Realtime voice stays responsive while retrieval warms context separately.</li>
+            <li><b>Explicit capture:</b> screen analysis uses user-triggered still frames, not continuous recording.</li>
+            <li><b>POC honesty:</b> analytics and limitations are visible instead of hidden behind polish.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Why These Tools Were Chosen</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Role</th>
+              <th>Why it fits this POC</th>
+              <th>Main limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Node/TypeScript</code></td>
+              <td>Local orchestrator and browser app stack</td>
+              <td>Good fit for WebRTC, streaming HTTP, browser APIs, and MCP SDK integration.</td>
+              <td>POC server has minimal auth, policy, and deployment hardening.</td>
+            </tr>
+            <tr>
+              <td><code>MCP</code></td>
+              <td>Tool boundary</td>
+              <td>Makes scan, index, retrieve, and memory operations explicit, portable tool calls.</td>
+              <td>Current transport is local stdio, not a governed enterprise tool plane.</td>
+            </tr>
+            <tr>
+              <td><code>Jina</code></td>
+              <td>Embeddings and reranking</td>
+              <td>Separates semantic representation and precision ranking from the vector store.</td>
+              <td>Text leaves the machine for embeddings unless replaced by local or private-hosted models.</td>
+            </tr>
+            <tr>
+              <td><code>Chroma</code></td>
+              <td>Vector database</td>
+              <td>Simple local persistence for vectors, metadata, and nearest-neighbor retrieval.</td>
+              <td>Needs production choices around scaling, backups, access control, and tenancy.</td>
+            </tr>
+            <tr>
+              <td><code>OpenAI Responses</code></td>
+              <td>Streaming synthesis</td>
+              <td>Turns retrieved context into structured Markdown while streaming early tokens.</td>
+              <td>Quality depends on retrieval quality, prompt contract, and source governance.</td>
+            </tr>
+            <tr>
+              <td><code>OpenAI Realtime</code></td>
+              <td>Foreground voice interaction</td>
+              <td>Gives low-latency speech-to-speech interaction and interruption behavior.</td>
+              <td>Current RAG injection is client-side; enterprise sideband control is still missing.</td>
+            </tr>
+            <tr>
+              <td><code>Browser capture APIs</code></td>
+              <td>Voice and screen input</td>
+              <td>Use native permissions and make capture explicit to the user.</td>
+              <td>Browser support and permission UX vary; continuous multimodal memory is out of scope.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Where To Read The Code</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Start here</th>
+              <th>What to notice</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>How does the app route requests?</td>
+              <td><code>poc/src/app-server.ts</code></td>
+              <td>Each endpoint is a thin orchestration path around tools, OpenAI calls, streaming, or static assets.</td>
+            </tr>
+            <tr>
+              <td>How are files converted into context?</td>
+              <td><code>poc/src/vault.ts</code></td>
+              <td>Supported formats, ignored folders, section splitting, chunk size, and stable chunk IDs.</td>
+            </tr>
+            <tr>
+              <td>How does retrieval work?</td>
+              <td><code>poc/src/chroma-store.ts</code></td>
+              <td>Indexing deletes/recreates the collection, then retrieval embeds a query, searches Chroma, and reranks.</td>
+            </tr>
+            <tr>
+              <td>Where is the MCP contract?</td>
+              <td><code>poc/src/mcp-server.ts</code></td>
+              <td>Tool names, input schemas, and the JSON tool responses the web server consumes.</td>
+            </tr>
+            <tr>
+              <td>What does the model get asked?</td>
+              <td><code>poc/src/prompt.ts</code></td>
+              <td>System prompt, citation rules, and the required output sections.</td>
+            </tr>
+            <tr>
+              <td>How does the UI behave?</td>
+              <td><code>poc/static/app.js</code></td>
+              <td>SSE parsing, Markdown rendering, voice controls, Realtime data-channel events, and screen capture.</td>
+            </tr>
+            <tr>
+              <td>How are latency and token metrics tracked?</td>
+              <td><code>poc/src/analytics.ts</code></td>
+              <td>In-memory event log, exact OpenAI usage when available, and estimates for retrieval/model boundaries.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>POC Boundary vs Enterprise Version</h2>
+        <p>
+          The POC proves the collaboration loop. An enterprise version would add identity, RBAC,
+          source-level permissions, audit logs, retention policy, data residency controls, private
+          embedding/model routing, connector governance, evals, prompt/tool injection defenses,
+          sideband Realtime orchestration, observability, and human accountability workflows.
+        </p>
+        <p style="margin-top: 10px">
+          Related artifact: <a href="symbiosis-poc-tracker.html">Symbiosis POC Tracker</a>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

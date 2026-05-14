@@ -24,4 +24,5 @@ poc/memory/*
 output/*
 !output/symbiosis-poc-tracker.html
 !output/symbiosis-prep-canvas.html
+!output/symbiosis-codebase-guide.html
 output/screenshots/
